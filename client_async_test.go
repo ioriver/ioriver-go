@@ -8,6 +8,38 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestCallApi_UserAgent(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		value string
+		want  string
+	}{
+		{name: "default", want: "ioriver-go"},
+		{name: "custom", value: "IO River Terraform provider v1.234", want: "IO River Terraform provider v1.234"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			setup()
+			defer teardown()
+			if tc.value != "" {
+				client.UserAgent = tc.value
+			}
+			mux.HandleFunc("/v1/user_agent_test", func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(t, tc.want, r.Header.Get("User-Agent"))
+				w.Header().Set("x-background-task-id", "42")
+				fmt.Fprint(w, `{}`)
+			})
+			mux.HandleFunc("/v1/async_task_by_id/42/", func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(t, tc.want, r.Header.Get("User-Agent"))
+				fmt.Fprint(w, `{"id":42,"status":"COMPLETED"}`)
+			})
+			resp, err := client.CallApi("user_agent_test", http.MethodGet, CallParams{})
+			if assert.NoError(t, err) && assert.NotNil(t, resp) {
+				resp.Body.Close()
+			}
+		})
+	}
+}
+
 func TestCallApi_BackgroundTaskCompleted(t *testing.T) {
 	setup()
 	defer teardown()

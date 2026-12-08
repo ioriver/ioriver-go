@@ -79,6 +79,10 @@ func (client *IORiverClient) getAsyncTask(id int) (*AsyncTask, error) {
 		req.Header.Set("Authorization", "token "+client.Token)
 	}
 
+	if client.UserAgent != "" {
+		req.Header.Set("User-Agent", client.UserAgent)
+	}
+
 	if client.TerraformVersion != "" {
 		req.Header.Set("X-Terraform-Version", client.TerraformVersion)
 	}
@@ -200,6 +204,10 @@ func (client *IORiverClient) CallApi(path string, method string, params CallPara
 
 	if client.Token != "" {
 		req.Header.Set("Authorization", "token "+client.Token)
+	}
+
+	if client.UserAgent != "" {
+		req.Header.Set("User-Agent", client.UserAgent)
 	}
 
 	if client.TerraformVersion != "" {
