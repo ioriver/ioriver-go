@@ -24,6 +24,9 @@ import "github.com/ioriver/ioriver-go"
 // Example usage:
 client := ioriver.NewClient("<api-key>")
 
+// Optionally identify your application in API requests.
+client.UserAgent = "my-application/1.0"
+
 // List services
 services, err := client.ListServices()
 if err != nil {
